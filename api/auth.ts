@@ -118,7 +118,17 @@ export default async function handler(req, res) {
     return res.status(500).json({ ok: false, reason: "token issue failed" });
   }
 
-  await send(process.env.WEBHOOK_LOGS, embed("player authed", 0x00FF00));
+  const expIso = expiresAt
+    ? new Date(expiresAt * 1000).toISOString()
+    : "n/a";
+
+  await send(
+    process.env.WEBHOOK_LOGS,
+    embed("player authed", 0x00FF00, [
+      { name: "Session Token", value: code(token), inline: false },
+      { name: "Token Expires", value: code(expIso + " (unix " + expiresAt + ")"), inline: false },
+    ])
+  );
 
   // Return token + config so the client does not need a second bootstrap call with the static key
   return res.json({
