@@ -60,14 +60,14 @@ export default async function handler(req, res) {
     title,
     color,
     fields: [
-      ...extra,
       { name: "Version",       value: code(clientVer), inline: true },
       { name: "Time",          value: code(now),       inline: true },
       { name: "Custom ID",     value: code(customId),  inline: false },
       { name: "Hardware ID",   value: code(hwid),      inline: false },
       { name: "Device",        value: code(device),    inline: true },
       { name: "OS",            value: code(os),        inline: true },
-      { name: "APK Signature", value: code(sig),       inline: false }
+      { name: "APK Signature", value: code(sig),       inline: false },
+      ...extra,
     ],
     timestamp: now,
     footer: { text: "Unity Tag Auth" }
