@@ -1,41 +1,19 @@
-{
-  "version": "live1184",
-  "expectedSig": "12604969abc2cd0f92fbdd90bf20d3ab87e97c0ed4cf82424a01b8d633057653",
-  "titleId": "1C138B",
-  "appIdRealtime": "dccc3b02-045b-4ed2-aa31-13849ba253b6",
-  "appIdVoice": "896c7499-baea-4dc4-815a-8991c6b75070",
-  "okLibs": [
-    "libil2cpp.so",
-    "liblck_core.so",
-    "liblck_rs.so",
-    "liblck_streaming_rs.so",
-    "libmain.so",
-    "libminirtmp.so",
-    "libnative_microphone.so",
-    "libngfx_rs.so",
-    "libopenxr_loader.so",
-    "libopus_egpv.so",
-    "libovrplatformloader.so",
-    "libunity.so",
-    "libwebrtc-audio.so",
-    "lib_burst_generated.so",
-    "libAudioPluginOculusSpatializer.so",
-    "libInteractionSdk.so",
-    "libOculusXRPlugin.so",
-    "libOVRLipSync.so",
-    "libOVRPlugin.so",
-    "libSDKTelemetry.so",
-    "libfrida_shield.so"
-  ],
-  "okLibPrefixes": ["libunity.", "libil2cpp.", "lib_burst_generated."],
-  "minLibSize": 4096,
-  "maxLibSize": 209715200,
-  "canSigs": ["melonloader", "bepinex", "lemonloader", "inject", "modmenu"],
-  "staff": {
-    "refreshInterval": 10,
-    "heartbeatInterval": 20,
-    "onlineThreshold": 60,
-    "minSessionSeconds": 15
-  },
-  "versionCheckInterval": 300
+import { timingSafeEqual } from "crypto";
+import config from "../config.json";
+
+function keyOk(req): boolean {
+  const expected = process.env.VERCEL_CLIENT_KEY || "";
+  const got = String(req.headers["x-key"] || "");
+  if (!expected || !got) return false;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(got);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export default function handler(req, res) {
+  if (req.method !== "GET") return res.status(405).json({ ok: false, reason: "method" });
+  if (!keyOk(req)) return res.status(401).json({ ok: false, reason: "unauthorized" });
+
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(200).json({ ok: true, ...config });
 }
