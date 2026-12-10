@@ -6,6 +6,7 @@ export default function handler(req: any, res: any) {
     return res.status(405).json({ ok: false, reason: "method" });
   }
 
+  // Prefer session token; static key allowed only as bootstrap (same as /api/config)
   const claims = requireToken(req);
   if (!claims && !clientKeyOk(req)) {
     return res.status(401).json({ ok: false, reason: "unauthorized" });
